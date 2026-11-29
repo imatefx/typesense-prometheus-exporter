@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:   # started by the Typesense release check on its bump branch
 
 env:
   CARGO_TERM_COLOR: always
@@ -95,7 +96,7 @@ jobs:
       fail-fast: false
       matrix:
         # The newest the dashboards are built against, and an older release.
-        typesense: ["30.1", "27.1"]
+        typesense: ["30.2", "27.1"]
     env:
       TYPESENSE_VERSION: ${{ matrix.typesense }}
     steps:
