@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-29
+
+### Security
+- `url` upgraded to 2.5.9 for [RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592) (stack overflow in `Url::origin()` on nested `blob:` URLs). `cargo audit` is clean.
+
+### Changed
+- Dependencies upgraded: clap 4.6.9, regex 1.13.2, form_urlencoded 1.2.3.
+
+### CI
+- `taiki-e/install-action` upgraded to 2.90.6.
+
 ## [1.4.0] - 2026-11-16
 
 ### Added
@@ -224,7 +235,8 @@ dashboards, a local stack and a full test suite. Metric names and labels from
 ### Added
 - First release: exports Typesense `/metrics.json` and `/stats.json` in Prometheus format.
 
-[Unreleased]: https://github.com/imatefx/typesense-prometheus-exporter/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/imatefx/typesense-prometheus-exporter/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/imatefx/typesense-prometheus-exporter/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/imatefx/typesense-prometheus-exporter/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/imatefx/typesense-prometheus-exporter/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/imatefx/typesense-prometheus-exporter/compare/v1.1.0...v1.2.0
