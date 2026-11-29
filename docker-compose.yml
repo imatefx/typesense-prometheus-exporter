@@ -11,7 +11,7 @@
 # new IP, either of which leaves a rejoining node unable to peer.
 x-typesense: &typesense
   # TYPESENSE_VERSION=27.1 docker compose up -d tries an older release; CI runs both.
-  image: typesense/typesense:${TYPESENSE_VERSION:-30.1}
+  image: typesense/typesense:${TYPESENSE_VERSION:-30.2}
   command:
     - --data-dir=/data
     - --api-key=${TYPESENSE_API_KEY:-local-dev-key}

@@ -13,7 +13,7 @@
 [![Docker pulls](https://img.shields.io/docker/pulls/imatefx/typesense-prometheus-exporter)](https://hub.docker.com/r/imatefx/typesense-prometheus-exporter)
 [![Image size](https://img.shields.io/docker/image-size/imatefx/typesense-prometheus-exporter/latest)](https://hub.docker.com/r/imatefx/typesense-prometheus-exporter/tags)
 [![Platforms](https://img.shields.io/badge/platforms-linux%2Famd64%20%7C%20linux%2Farm64-blue)](https://hub.docker.com/r/imatefx/typesense-prometheus-exporter/tags)
-[![Typesense](https://img.shields.io/badge/tested%20with-Typesense%2027.1%20%7C%2030.1-e5446d)](https://typesense.org)
+[![Typesense](https://img.shields.io/badge/tested%20with-Typesense%2027.1%20%7C%2030.2-e5446d)](https://typesense.org)
 [![Docs](https://img.shields.io/badge/docs-stalin--pereira.com-0b7285)](https://stalin-pereira.com/typesense-prometheus-exporter/)
 
 **[Documentation](https://stalin-pereira.com/typesense-prometheus-exporter/)** ·
@@ -244,7 +244,7 @@ make up / down    # start / stop the Docker Compose stack
 ./build-cross.sh  # static linux/amd64 + linux/arm64 binaries
 ```
 
-There are 207 tests in three layers. **Unit** and **integration** tests run against a mock Typesense. **End-to-end** tests run against a real cluster and break it on purpose: leader failover, a hung node, quorum loss. They run against Typesense 30.1 and 27.1 (`TYPESENSE_VERSION=27.1 make e2e`). See [testing](docs/testing.md) for the full list.
+There are 207 tests in three layers. **Unit** and **integration** tests run against a mock Typesense. **End-to-end** tests run against a real cluster and break it on purpose: leader failover, a hung node, quorum loss. They run against Typesense 30.2 and 27.1 (`TYPESENSE_VERSION=27.1 make e2e`). See [testing](docs/testing.md) for the full list.
 
 ## Contributors
 

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The Docker Compose stack runs Typesense 30.2 by default (was 30.1).
+
+### CI
+- The e2e tests run against Typesense 30.2 and 27.1 (was 30.1 and 27.1).
+- New weekly `Typesense release check` workflow: when a newer stable Typesense is out, it pushes a branch that bumps the tested release everywhere it's pinned (`scripts/bump-typesense.sh`), runs CI on it and opens a pull request. Dependabot can't track this version.
+- CI can be started by hand (`workflow_dispatch`).
+
 ## [1.4.1] - 2026-11-29
 
 ### Security

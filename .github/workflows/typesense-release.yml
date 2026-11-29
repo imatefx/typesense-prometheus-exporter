@@ -1,0 +1,76 @@
+name: Typesense release check
+
+# Dependabot can't follow the Typesense version CI tests against: it is a Docker
+# Compose variable default, a CI matrix entry and text in the docs. Once a week
+# this compares it with the latest stable Typesense release. When a newer one
+# is out it pushes a branch bumping every place (scripts/bump-typesense.sh),
+# starts CI on that branch and opens a pull request, or an issue linking the
+# branch if Actions may not open pull requests in this repository.
+#
+# Nothing happens while a typesense/<version> branch exists, so a bump that is
+# still open, or a branch kept on purpose to skip a release, isn't repeated.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push the bump branch
+  pull-requests: write   # open the pull request
+  issues: write          # or an issue, when pull requests are refused
+  actions: write         # start CI on the branch
+
+concurrency:
+  group: typesense-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare with the latest Typesense release
+        id: version
+        run: scripts/bump-typesense.sh --check | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Bump, push, run CI and open a pull request
+        if: steps.version.outputs.newer == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD: ${{ steps.version.outputs.current }}
+          NEW: ${{ steps.version.outputs.latest }}
+        run: |
+          branch="typesense/$NEW"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "::notice::$branch already exists; nothing to do."
+            exit 0
+          fi
+
+          scripts/bump-typesense.sh "$NEW"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qam "ci: test against Typesense $NEW (was $OLD)"
+          git push -q origin "$branch"
+
+          # Pushes made with the workflow token don't start other workflows,
+          # but a manual dispatch does; its checks show up on the pull request.
+          gh workflow run ci.yml --ref "$branch"
+
+          title="ci: test against Typesense $NEW"
+          body="Typesense [$NEW](https://github.com/typesense/typesense/releases/tag/v$NEW) is out. This moves the newest tested release from $OLD to $NEW: the Docker Compose default, the CI e2e matrix, the e2e test default, the README badge and docs/testing.md.
+
+          CI was started on the branch: [CI runs for $branch]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci.yml?query=branch%3A$branch). If the e2e tests pass, merge. If not, the failures show what changed in $NEW.
+
+          Opened by the [Typesense release check]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) workflow."
+
+          if ! gh pr create --base main --head "$branch" --title "$title" --body "$body"; then
+            echo "::warning::Actions may not open pull requests here; opening an issue instead."
+            gh issue create --title "$title" --body "$body
+
+          Open the pull request: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          fi

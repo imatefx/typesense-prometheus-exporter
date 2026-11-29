@@ -30,15 +30,15 @@ const NODES: [u8; 3] = [1, 2, 3];
 const RAFT_LEADER: f64 = 1.0;
 const RAFT_FOLLOWER: f64 = 4.0;
 /// The Typesense release the stack runs: `TYPESENSE_VERSION`, which
-/// docker-compose.yml also reads for its image tag. CI runs 30.1 and 27.1.
+/// docker-compose.yml also reads for its image tag. CI runs 30.2 and 27.1.
 fn typesense_version() -> String {
-    std::env::var("TYPESENSE_VERSION").unwrap_or_else(|_| "30.1".to_string())
+    std::env::var("TYPESENSE_VERSION").unwrap_or_else(|_| "30.2".to_string())
 }
 
 /// Whether this Typesense reports the latency percentiles (p95, p99, max) and
 /// the cache hit ratio in `/stats.json`. 27.1 does not report them (checked
 /// against a live 27.1 node: only the plain averages and request rates), 30.1
-/// does. Releases from 28 on are assumed to; only 27.1 and 30.1 are tested.
+/// does. Releases from 28 on are assumed to; only 27.1 and 30.2 are tested.
 /// Every other check is the same for all versions.
 fn reports_percentiles_and_cache_stats() -> bool {
     typesense_version()

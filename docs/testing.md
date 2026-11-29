@@ -15,7 +15,7 @@ make test-integration   # cargo test --test exporter
 make coverage           # unit + integration coverage, fails under 90% of lines
 make coverage-html      # HTML coverage report, opens in a browser
 make e2e                # starts the stack, runs the e2e tests, tears the stack down
-TYPESENSE_VERSION=27.1 make e2e   # the same against an older Typesense (default 30.1)
+TYPESENSE_VERSION=27.1 make e2e   # the same against an older Typesense (default 30.2)
 ```
 
 The config-file unit tests read the real process environment (through `CliArgs`, which reads `TYPESENSE_*`), so a developer with `TYPESENSE_*` variables exported may see failures; run them with those unset (`env -u TYPESENSE_HOST ...`). `tests/config_env.rs` sets and clears its own variables and serialises its tests.
@@ -295,7 +295,7 @@ The exporter runs with the default `--metric-names=v1` unless a test says otherw
 
 ## End-to-end tests: `tests/e2e.rs`
 
-These run against the [Docker Compose stack](architecture.md#docker-compose-stack): three Typesense nodes (30.1 by default, any release through `TYPESENSE_VERSION`; CI runs 30.1 and 27.1) peering by fixed IP, one exporter probing every node (`TYPESENSE_PROBE_ALLOWED_TARGETS`, `TYPESENSE_METRIC_NAMES=v1`), Prometheus scraping `/probe` for each node, with the alert rules, and Grafana with the dashboards provisioned. The checks use the 1.0 names.
+These run against the [Docker Compose stack](architecture.md#docker-compose-stack): three Typesense nodes (30.2 by default, any release through `TYPESENSE_VERSION`; CI runs 30.2 and 27.1) peering by fixed IP, one exporter probing every node (`TYPESENSE_PROBE_ALLOWED_TARGETS`, `TYPESENSE_METRIC_NAMES=v1`), Prometheus scraping `/probe` for each node, with the alert rules, and Grafana with the dashboards provisioned. The checks use the 1.0 names.
 
 | Test | What it does | Checks |
 |---|---|---|
@@ -352,7 +352,7 @@ If the local figure looks wrong (lines marked uncovered that are blank or commen
 | `test` | Unit and integration tests under `cargo llvm-cov` (90% minimum); uploads `lcov.info`; publishes the coverage badge on `main` |
 | `rules` | `promtool check rules` on the alert and recording rules, and `promtool test rules` on [`alerts.test.yml`](../deploy/prometheus/alerts.test.yml) (each exporter-health alert firing and not firing) and [`legacy-names.test.yml`](../deploy/prometheus/legacy-names.test.yml) |
 | `kubernetes` | [`scripts/validate-kubernetes.sh`](../scripts/validate-kubernetes.sh): renders both [`deploy/kubernetes`](../deploy/kubernetes) folders with kustomize and validates them (and each `secret.example.yaml`) with kubeconform, including the `ServiceMonitor` and `Probe` schemas (CRD schemas pinned to a commit) |
-| `e2e` | A matrix over Typesense `30.1` and `27.1` (`fail-fast: false`, `TYPESENSE_VERSION` set from it): `cargo nextest run --features e2e --test e2e --profile ci`; uploads a JUnit report per version (`e2e-junit-<version>`); prints exporter logs on failure; always tears the stack down |
+| `e2e` | A matrix over Typesense `30.2` and `27.1` (`fail-fast: false`, `TYPESENSE_VERSION` set from it): `cargo nextest run --features e2e --test e2e --profile ci`; uploads a JUnit report per version (`e2e-junit-<version>`); prints exporter logs on failure; always tears the stack down |
 
 Two more workflows check every pull request:
 - [`rust.yml`](../.github/workflows/rust.yml) builds the release binaries: Linux amd64 and arm64 (arm64 on a native `ubuntu-24.04-arm` runner), macOS amd64 and arm64, and Windows.
@@ -361,6 +361,13 @@ Two more workflows check every pull request:
 On a version tag, both workflows first run a test job and publish nothing if it fails. The job checks that the tag is `v` plus the `Cargo.toml` version (`cargo metadata --no-deps`, compared with `GITHUB_REF_NAME`) and fails with a message naming both when they differ, so a release can't ship a binary or image that reports an older version (#5). The check only runs for tag refs, which includes running `docker.yml` manually and choosing a tag; on a branch nothing is published, so it is skipped. `cargo test --locked` then fails if `Cargo.lock` doesn't match `Cargo.toml`. To fix a failed check, bump the version (and `Cargo.lock`), merge, and re-create the tag.
 
 [Dependabot](../.github/dependabot.yml) opens grouped weekly updates for Rust crates, GitHub Actions and the Docker base image, so they go through all of the above. Actions are pinned to commit SHAs, and Dependabot keeps those current.
+
+Dependabot can't follow the Typesense release the e2e tests run against, so [`typesense-release.yml`](../.github/workflows/typesense-release.yml) does, every Monday (or run it by hand). It compares the newest tested release with the latest stable [Typesense release](https://github.com/typesense/typesense/releases) whose image is on Docker Hub. When a newer one is out, it pushes a `typesense/<version>` branch that runs [`scripts/bump-typesense.sh`](../scripts/bump-typesense.sh) (the Compose default, the `e2e` matrix, the e2e test default, the README and this page), starts CI on it, and opens a pull request. If Actions may not open pull requests in the repository, it opens an issue linking the branch instead. While that branch exists it does nothing, so delete the branch once it's merged or rejected. The older tested release (27.1) is moved by hand. To bump locally:
+
+```bash
+scripts/bump-typesense.sh --check   # current=…, latest=…, newer=true|false
+scripts/bump-typesense.sh 30.2      # fails if any place it edits was reworded
+```
 
 ## Adding tests
 
