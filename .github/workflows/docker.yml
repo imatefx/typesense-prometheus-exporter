@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
       - name: Tag matches Cargo.toml version
@@ -103,7 +103,7 @@ jobs:
 
       - name: Extract metadata (labels) for Docker
         id: meta
-        uses: docker/metadata-action@1ec73021df0717d8bef7700a897c064453280439
+        uses: docker/metadata-action@01ed1929589cb9e989fddceac0e29eb4f95e62e5
         with:
           images: ${{ env.IMAGE_NAME }}
 
@@ -164,7 +164,7 @@ jobs:
 
       - name: Extract metadata (tags) for Docker
         id: meta
-        uses: docker/metadata-action@1ec73021df0717d8bef7700a897c064453280439
+        uses: docker/metadata-action@01ed1929589cb9e989fddceac0e29eb4f95e62e5
         with:
           images: ${{ env.IMAGE_NAME }}
           flavor: latest=false
